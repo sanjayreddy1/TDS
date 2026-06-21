@@ -1,0 +1,27 @@
+# Rust
+distributed-task-scheduler/target/
+distributed-task-scheduler/**/*.rs.bk
+distributed-task-scheduler/.idea/
+
+# Flutter
+task_scheduler_app/.dart_tool/
+task_scheduler_app/.packages
+task_scheduler_app/.pub/
+task_scheduler_app/build/
+task_scheduler_app/.flutter-plugins
+task_scheduler_app/.flutter-plugins-dependencies
+task_scheduler_app/ios/Pods/
+task_scheduler_app/ios/.symlinks/
+task_scheduler_app/android/.gradle/
+task_scheduler_app/android/local.properties
+task_scheduler_app/android/key.properties
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Embedded git repos
+distributed-task-scheduler/flutter/

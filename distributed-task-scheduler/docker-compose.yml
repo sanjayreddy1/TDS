@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: scheduler
+      POSTGRES_PASSWORD: scheduler
+      POSTGRES_DB: scheduler
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scheduler"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: scheduler/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      SCHEDULER_HOST: "0.0.0.0"
+      SCHEDULER_PORT: "8080"
+      DATABASE_URL: "postgres://scheduler:scheduler@postgres:5432/scheduler"
+      REDIS_URL: "redis://redis:6379"
+      JWT_SECRET: "change-me-in-production"
+      LOG_LEVEL: "info"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-1:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      SCHEDULER_URL: "http://scheduler:8080"
+      WORKER_NAME: "worker-1"
+      WORKER_TAGS: "general,email,data"
+      LOG_LEVEL: "info"
+    depends_on:
+      - scheduler
+
+  worker-2:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      SCHEDULER_URL: "http://scheduler:8080"
+      WORKER_NAME: "worker-2"
+      WORKER_TAGS: "image,data"
+      LOG_LEVEL: "info"
+    depends_on:
+      - scheduler
+
+volumes:
+  postgres_data:
